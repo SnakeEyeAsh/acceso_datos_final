@@ -1,0 +1,194 @@
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+}
+
+body {
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #fff !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--primary) !important;
+}
+
+/* Cards */
+.card {
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card-company {
+    cursor: pointer;
+}
+
+/* Estrellas de rating */
+.stars {
+    color: var(--warning);
+    font-size: 1.1rem;
+}
+
+.stars .bi-star-fill {
+    color: var(--warning);
+}
+
+.stars .bi-star {
+    color: var(--gray-200);
+}
+
+.stars .bi-star-half {
+    color: var(--warning);
+}
+
+/* Rating grande para detalle de empresa */
+.rating-big {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gray-800);
+}
+
+.rating-big .stars {
+    font-size: 1.5rem;
+}
+
+/* Review cards */
+.review-card {
+    border-left: 4px solid var(--primary);
+}
+
+.review-card .pros {
+    color: var(--success);
+}
+
+.review-card .cons {
+    color: var(--danger);
+}
+
+/* Botón de voto útil */
+.btn-helpful {
+    border: 1px solid var(--gray-200);
+    background: #fff;
+    color: var(--gray-600);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.btn-helpful:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-helpful.voted {
+    background-color: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+/* Search bar */
+.search-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Hero section */
+.hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 3rem 0;
+    margin-bottom: 2rem;
+}
+
+.hero h1 {
+    font-weight: 700;
+}
+
+/* Auth forms */
+.auth-container {
+    max-width: 450px;
+    margin: 3rem auto;
+}
+
+.auth-container .card {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Badge industria */
+.badge-industry {
+    background-color: var(--gray-100);
+    color: var(--gray-600);
+    font-weight: 500;
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+/* Modal para crear empresa */
+#addCompanyModal .modal-content {
+    border-radius: 16px;
+}
+
+/* Rating input con estrellas clickeables */
+.star-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+    font-size: 1.5rem;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.star-rating label {
+    cursor: pointer;
+    color: var(--gray-200);
+    transition: color 0.15s;
+}
+
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: var(--warning);
+}
+
+/* Alerts */
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+/* Footer */
+footer {
+    margin-top: 4rem;
+    padding: 2rem 0;
+    background-color: #fff;
+    border-top: 1px solid var(--gray-200);
+    color: var(--gray-600);
+}

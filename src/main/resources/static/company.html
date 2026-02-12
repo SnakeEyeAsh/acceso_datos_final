@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empresa - ProReview</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/index.html"><i class="bi bi-building"></i> ProReview</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/index.html">Empresas</a></li>
+            </ul>
+            <ul class="navbar-nav" id="navAuth"></ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div id="alertContainer"></div>
+
+    <!-- Company Info -->
+    <div class="card p-4 mb-4" id="companyInfo">
+        <div class="text-center text-muted py-3">Cargando...</div>
+    </div>
+
+    <!-- Write Review Section -->
+    <div class="card p-4 mb-4" id="reviewFormSection" style="display:none;">
+        <h5 class="mb-3"><i class="bi bi-pencil-square"></i> Escribir rese&ntilde;a</h5>
+        <form id="reviewForm">
+            <div class="mb-3">
+                <label class="form-label">T&iacute;tulo de la rese&ntilde;a</label>
+                <input type="text" class="form-control" id="reviewTitle" placeholder="Resumen breve de tu experiencia" required>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Puntuaci&oacute;n general</label>
+                    <div class="star-rating">
+                        <input type="radio" name="rating" id="star5" value="5"><label for="star5"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" name="rating" id="star4" value="4"><label for="star4"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" name="rating" id="star3" value="3" checked><label for="star3"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" name="rating" id="star2" value="2"><label for="star2"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" name="rating" id="star1" value="1"><label for="star1"><i class="bi bi-star-fill"></i></label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Balance vida-trabajo</label>
+                    <select class="form-select" id="workLifeBalance">
+                        <option value="">Opcional</option>
+                        <option value="1">1 - Muy malo</option>
+                        <option value="2">2 - Malo</option>
+                        <option value="3">3 - Regular</option>
+                        <option value="4">4 - Bueno</option>
+                        <option value="5">5 - Excelente</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Cultura laboral</label>
+                    <select class="form-select" id="cultureRating">
+                        <option value="">Opcional</option>
+                        <option value="1">1 - Muy mala</option>
+                        <option value="2">2 - Mala</option>
+                        <option value="3">3 - Regular</option>
+                        <option value="4">4 - Buena</option>
+                        <option value="5">5 - Excelente</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="isCurrentEmployee" checked>
+                <label class="form-check-label" for="isCurrentEmployee">Soy empleado actual</label>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-success"><i class="bi bi-hand-thumbs-up"></i> Pros</label>
+                <textarea class="form-control" id="pros" rows="3" placeholder="&iquest;Qu&eacute; te gust&oacute; de trabajar aqu&iacute;?" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-danger"><i class="bi bi-hand-thumbs-down"></i> Contras</label>
+                <textarea class="form-control" id="cons" rows="3" placeholder="&iquest;Qu&eacute; mejorar&iacute;as?" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Publicar rese&ntilde;a</button>
+        </form>
+    </div>
+
+    <!-- Reviews List -->
+    <h5 class="mb-3"><i class="bi bi-chat-left-text"></i> Rese&ntilde;as</h5>
+    <div id="reviewsList">
+        <div class="text-center text-muted py-3">Cargando rese&ntilde;as...</div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="text-center">
+    <div class="container">
+        <p class="mb-0">ProReview &copy; 2026 &mdash; Plataforma de rese&ntilde;as de empresas</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const companyId = params.get('id');
+
+    if (!companyId) {
+        window.location.href = '/index.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        if (getUser()) {
+            document.getElementById('reviewFormSection').style.display = 'block';
+        }
+        await loadCompanyInfo();
+        await loadReviews();
+    });
+
+    async function loadCompanyInfo() {
+        try {
+            const c = await getCompany(companyId);
+            document.title = c.name + ' - ProReview';
+            const rating = c.avgRating ? c.avgRating.toFixed(1) : 'N/A';
+            const starsHtml = c.avgRating ? renderStars(c.avgRating) : '';
+            document.getElementById('companyInfo').innerHTML =
+                '<div class="row align-items-center">' +
+                '<div class="col-md-8">' +
+                '<h2>' + escapeHtml(c.name) + '</h2>' +
+                '<span class="badge-industry me-2">' + escapeHtml(c.industry || '') + '</span>' +
+                (c.locationHq ? '<span class="text-muted me-2"><i class="bi bi-geo-alt"></i> ' + escapeHtml(c.locationHq) + '</span>' : '') +
+                (c.website ? '<a href="' + escapeHtml(c.website) + '" target="_blank" class="text-muted"><i class="bi bi-globe"></i> ' + escapeHtml(c.website) + '</a>' : '') +
+                '</div>' +
+                '<div class="col-md-4 text-md-end">' +
+                '<div class="rating-big">' + rating + '</div>' +
+                '<div>' + starsHtml + '</div>' +
+                '</div></div>';
+        } catch (e) {
+            showAlert('alertContainer', 'Error al cargar la empresa', 'danger');
+        }
+    }
+
+    async function loadReviews() {
+        try {
+            const reviews = await getReviewsByCompany(companyId);
+            const container = document.getElementById('reviewsList');
+            if (reviews.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-4"><i class="bi bi-chat-left" style="font-size:2rem;"></i><p class="mt-2">A\u00fan no hay rese\u00f1as. \u00a1S\u00e9 el primero!</p></div>';
+                return;
+            }
+            container.innerHTML = '';
+            for (const r of reviews) {
+                const helpfulCount = await countHelpful(r.id);
+                const authorName = r.user ? r.user.username : 'An\u00f3nimo';
+                const authorRole = r.user ? r.user.puestoActual : '';
+                const titleHtml = r.title ? '<h6 class="mb-2">' + escapeHtml(r.title) + '</h6>' : '';
+                let extraRatings = '';
+                if (r.workLifeBalance) extraRatings += '<span class="badge bg-light text-dark me-2"><i class="bi bi-heart"></i> Vida-trabajo: ' + r.workLifeBalance + '/5</span>';
+                if (r.cultureRating) extraRatings += '<span class="badge bg-light text-dark me-2"><i class="bi bi-people"></i> Cultura: ' + r.cultureRating + '/5</span>';
+                if (r.isCurrentEmployee === false) extraRatings += '<span class="badge bg-secondary">Ex-empleado</span>';
+                container.innerHTML +=
+                    '<div class="card review-card p-3 mb-3">' +
+                    '<div class="d-flex justify-content-between align-items-start mb-2">' +
+                    '<div><strong>' + escapeHtml(authorName) + '</strong>' +
+                    (authorRole ? ' <small class="text-muted">&mdash; ' + escapeHtml(authorRole) + '</small>' : '') +
+                    '</div>' +
+                    '<div>' + renderStars(r.ratingGeneral) + '</div>' +
+                    '</div>' +
+                    titleHtml +
+                    (extraRatings ? '<div class="mb-2">' + extraRatings + '</div>' : '') +
+                    '<p class="pros mb-1"><i class="bi bi-plus-circle"></i> <strong>Pros:</strong> ' + escapeHtml(r.pros) + '</p>' +
+                    '<p class="cons mb-2"><i class="bi bi-dash-circle"></i> <strong>Contras:</strong> ' + escapeHtml(r.cons) + '</p>' +
+                    '<div>' +
+                    '<button class="btn-helpful" onclick="doVote(' + r.id + ', true, this)">' +
+                    '<i class="bi bi-hand-thumbs-up"></i> \u00datil (' + helpfulCount + ')' +
+                    '</button>' +
+                    '</div></div>';
+            }
+        } catch (e) {
+            showAlert('alertContainer', 'Error al cargar rese\u00f1as: ' + escapeHtml(e.message), 'danger');
+        }
+    }
+
+    // Submit review
+    document.getElementById('reviewForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const user = getUser();
+        if (!user) {
+            window.location.href = '/login.html';
+            return;
+        }
+        const wlb = document.getElementById('workLifeBalance').value;
+        const cr = document.getElementById('cultureRating').value;
+        const data = {
+            userId: user.id,
+            companyId: parseInt(companyId),
+            title: document.getElementById('reviewTitle').value.trim(),
+            pros: document.getElementById('pros').value.trim(),
+            cons: document.getElementById('cons').value.trim(),
+            ratingGeneral: parseInt(document.querySelector('input[name="rating"]:checked').value),
+            workLifeBalance: wlb ? parseInt(wlb) : null,
+            cultureRating: cr ? parseInt(cr) : null,
+            isCurrentEmployee: document.getElementById('isCurrentEmployee').checked
+        };
+        try {
+            await createReview(data);
+            document.getElementById('reviewForm').reset();
+            showAlert('alertContainer', 'Rese\u00f1a publicada exitosamente', 'success');
+            await loadCompanyInfo();
+            await loadReviews();
+        } catch (err) {
+            showAlert('alertContainer', 'Error al publicar rese\u00f1a: ' + escapeHtml(err.message), 'danger');
+        }
+    });
+
+    // Vote helpful
+    async function doVote(reviewId, isHelpful, btn) {
+        const user = getUser();
+        if (!user) {
+            window.location.href = '/login.html';
+            return;
+        }
+        try {
+            await voteReview(reviewId, user.id, isHelpful);
+            btn.classList.add('voted');
+            const newCount = await countHelpful(reviewId);
+            btn.innerHTML = '<i class="bi bi-hand-thumbs-up-fill"></i> \u00datil (' + newCount + ')';
+        } catch (err) {
+            showAlert('alertContainer', 'Ya votaste en esta rese\u00f1a', 'warning');
+        }
+    }
+</script>
+</body>
+</html>
